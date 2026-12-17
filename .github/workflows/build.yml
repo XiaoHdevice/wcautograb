@@ -1,0 +1,39 @@
+name: Build WCAutoGrab
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          brew update
+          brew install ldid xz dpkg
+
+      - name: Setup Theos
+        run: |
+          export THEOS=$HOME/theos
+          git clone --depth 1 --recursive https://github.com/theos/theos.git "$THEOS"
+          sudo mkdir -p "$THEOS/sdks"
+          git clone --depth 1 https://github.com/theos/sdks.git /tmp/theos-sdks
+          sudo cp -R /tmp/theos-sdks/iPhoneOS*.sdk "$THEOS/sdks/"
+          echo "THEOS=$THEOS" >> "$GITHUB_ENV"
+
+      - name: Build package
+        run: |
+          make package FINALPACKAGE=1
+          ls -la packages/
+
+      - name: Upload deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WCAutoGrab-deb
+          path: packages/*.deb
+          if-no-files-found: error

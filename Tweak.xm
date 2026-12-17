@@ -62,8 +62,17 @@ static void tryAutoOpen(id vc) {
         wlog(@"MSG %@", desc);
         if (kAutoGrab) {
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-                UIViewController *top = [UIApplication sharedApplication].keyWindow.rootViewController;
-                wlog(@"MSG_HIT top=%@", NSStringFromClass([top class]));
+                if (kAutoGrab) {
+                    UIWindow *win = nil;
+                    for (UIScene *sc in [UIApplication sharedApplication].connectedScenes) {
+                        if (sc.activationState == UISceneActivationStateForegroundActive && [sc isKindOfClass:[UIWindowScene class]]) {
+                            for (UIWindow *w in ((UIWindowScene *)sc).windows) { if (w.isKeyWindow) { win = w; break; } }
+                        }
+                        if (win) break;
+                    }
+                    UIViewController *top = win.rootViewController;
+                    wlog(@"MSG_HIT top=%@", top ? NSStringFromClass([top class]) : @"nil");
+                }
             });
         }
     }

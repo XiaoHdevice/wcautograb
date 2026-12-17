@@ -1,0 +1,9 @@
+Package: com.baby.wcautograb
+Name: WCAutoGrab
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Auto grab red packets and confirm transfers
+Maintainer: baby
+Author: baby
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 15.0)
